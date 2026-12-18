@@ -76,6 +76,7 @@ export const experiences: Experience[] = [
     ],
     tags: ["Python", "Machine Learning", "Computer Vision", "Robotics"],
     gradient: "from-red-500 via-rose-500 to-pink-500",
+    image: "/images/ntu-logo.webp",
   },
   {
     company: "Grab",
@@ -89,6 +90,7 @@ export const experiences: Experience[] = [
     ],
     tags: ["Web Development", "Autonomous Robotics", "Operations"],
     gradient: "from-green-400 via-emerald-500 to-teal-500",
+    image: "/images/grab-logo.webp",
   },
 ];
 
