@@ -1,73 +1,67 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
+import { useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const navItems = [
-  { label: "Home", href: "/#home" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Blogs", href: "/blog" },
+  { label: "Experience", href: "/experience" },
+  { label: "Projects", href: "/projects" },
+  { label: "Writing", href: "/blog" },
 ];
 
 export function Navbar() {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (pathname !== "/" && pathname !== "/work") return;
+
+    function redirectLegacyWorkLink() {
+      const { hash } = window.location;
+      if (hash === "#projects") {
+        window.location.replace(`${basePath}/projects`);
+      } else if (hash === "#experience" || pathname === "/work") {
+        window.location.replace(`${basePath}/experience`);
+      }
+    }
+
+    redirectLegacyWorkLink();
+    window.addEventListener("hashchange", redirectLegacyWorkLink);
+    return () => window.removeEventListener("hashchange", redirectLegacyWorkLink);
+  }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a
-          href="/#home"
-          className="font-pixel text-2xl tracking-tight text-[var(--fg)] hover:text-[var(--accent)] transition"
+    <header className="site-sidebar">
+      <nav aria-label="Main navigation">
+        <Link
+          href="/"
+          aria-label="Ding Ren home"
+          aria-current={pathname === "/" ? "page" : undefined}
+          className="site-nav-link site-wordmark"
         >
-          Ding Ren
-        </a>
+          [DR]
+        </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="px-3 py-2 font-pixel text-xl transition text-[var(--fg-muted)] hover:text-[var(--fg)]"
-            >
-              {item.label}
-            </a>
-          ))}
-          <div className="ml-2">
-            <ThemeToggle />
-          </div>
-        </div>
+        <ul className="site-nav-links">
+          {navItems.map((item) => {
+            const current = pathname === item.href ? "page" : pathname.startsWith(`${item.href}/`) ? "location" : undefined;
 
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
-          <button
-            type="button"
-            aria-label="Toggle menu"
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--fg)]"
-          >
-            {open ? <X size={16} /> : <Menu size={16} />}
-          </button>
-        </div>
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={current}
+                  className="site-nav-link"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
-
-      {open && (
-        <div className="border-t border-[var(--border)] md:hidden">
-          <div className="mx-auto flex max-w-6xl flex-col px-6 py-2">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="py-2 font-pixel text-xl text-[var(--fg-muted)] hover:text-[var(--fg)]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
     </header>
   );
 }

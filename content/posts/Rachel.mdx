@@ -2,9 +2,10 @@
 title: What I learnt from building a self-evolving AI agent with personality;
 date: 2026-09-21
 description: https://t.me/Rachel_SG_bot
+subtitle: Building Rachel’s personality, memory, and group-chat behavior.
 ---
 
-<img src="/images/rachelpfp.jpeg" alt="Rachel" className="w-32 h-32 object-cover rounded-full float-right ml-6 mb-3 mt-1" />
+<img src="/images/rachelpfp.webp" alt="Rachel" className="w-32 h-32 object-cover rounded-full float-right ml-6 mb-3 mt-1" />
 
 In this article Im going to cover what I have learnt from building Rachel, a self-evolving AI agent with a personality.
 
@@ -36,7 +37,7 @@ Next up was her own weekly schedule. Just like a human, I gave Rachel a weekly c
 
 ## Engineering decisions: Rachel’s reply loop
 
-![Rachel reply loop](/images/rachel-reply-loop.png)
+![Rachel reply loop](/images/rachel-reply-loop.webp)
 
 Rachel’s main reply loop consists of 5 nodes in a graph, separated by reply-gates. In order to make her appear more human in group chats and conversations, I made a conscious decision not to have users mention or tag Rachel every time we wanted a response from her. At the same time, if we left the tags and mentions turned off, she would reply to every single message, making her extremely annoying. 
 

@@ -1,229 +1,51 @@
-"use client"
+import Image from "next/image";
+import { WorkPreviewSection } from "@/components/WorkPreviewSection";
+import { experiences, type Experience as Role } from "@/lib/data";
 
-import Image from "next/image"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion, useInView } from "framer-motion"
-import { experiences, type Experience } from "@/lib/data"
-import { SectionHeading } from "./SectionHeading"
-import { TextRotate, type TextRotateRef } from "./ui/text-rotate"
-
-function ExperienceItem({
-  exp,
-  index,
-  onInView,
-}: {
-  exp: Experience
-  index: number
-  onInView: (index: number, inView: boolean) => void
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { margin: "-49% 0px -49% 0px" })
-
-  useEffect(() => {
-    onInView(index, isInView)
-  }, [isInView, index, onInView])
+function ExperienceDetails({ role }: { role: Role }) {
+  const isPortrait = role.image && role.image.height > role.image.width;
 
   return (
-    <div ref={ref} className="flex h-[85vh] py-4">
-      <div
-        className={`flex w-full flex-col justify-center overflow-hidden transition-opacity duration-500 ${
-          isInView ? "opacity-100" : "opacity-40"
-        }`}
-      >
-        {exp.image && (
-          <div className="relative min-h-0 flex-1 overflow-hidden">
-            <Image
-              src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${exp.image}`}
-              alt={exp.company}
-              fill
-              sizes="50vw"
-              className="object-contain"
-            />
-          </div>
-        )}
-        <article className="relative w-full shrink-0 select-none p-7">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-lg font-semibold text-(--fg)">{exp.role}</h3>
-            <span className="font-pixel text-sm text-(--fg-muted)">{exp.period}</span>
-          </div>
-          <ul className="space-y-3">
-            {exp.bullets.map((bullet, i) => (
-              <li key={i} className="flex gap-3 text-sm leading-relaxed text-(--fg)/85">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-(--accent)" />
-                {bullet}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {exp.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-(--border) px-3 py-1 font-pixel text-xs text-(--fg-muted) transition-colors duration-200 hover:border-(--accent) hover:text-(--accent)"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </article>
-      </div>
-    </div>
-  )
-}
-
-function MobileCard({ exp }: { exp: Experience }) {
-  return (
-    <div className="border border-(--border) bg-(--bg-elev)">
-      {exp.image && (
-        <div className="relative w-full overflow-hidden">
-          <Image
-            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${exp.image}`}
-            alt={exp.company}
-            width={0}
-            height={0}
-            sizes="100vw"
-            style={{ width: "100%", height: "auto" }}
-          />
-        </div>
+    <article className="work-card experience-card" data-portrait={isPortrait || undefined}>
+      <div className="work-card-category">{role.period}</div>
+      {role.image && (
+        <Image
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${role.image.src}`}
+          alt={`${role.company} experience`}
+          width={role.image.width}
+          height={role.image.height}
+          className="work-card-image experience-card-image"
+        />
       )}
-      <article className="p-6">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-pixel text-xl text-(--fg)">{exp.company}</h3>
-          <span className="font-pixel text-sm text-(--fg-muted)">{exp.period}</span>
+      <div className="work-card-details">
+        <div>
+          <h3 className="work-card-title">{role.company}</h3>
+          <p className="work-card-description">{role.role}</p>
+          <p className="experience-card-location">{role.location}</p>
         </div>
-        <p className="mb-4 text-sm text-(--fg-muted)">
-          {exp.role} · {exp.location}
-        </p>
-        <ul className="space-y-2">
-          {exp.bullets.map((bullet, i) => (
-            <li key={i} className="flex gap-3 text-sm leading-relaxed text-(--fg)/85">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-(--accent)" />
-              {bullet}
-            </li>
-          ))}
+        <ul className="experience-card-bullets">
+          {role.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
         </ul>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {exp.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full border border-(--border) px-3 py-1 font-pixel text-xs text-(--fg-muted)"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      </article>
-    </div>
-  )
-}
-
-function StickyPanel({ currentIndex }: { currentIndex: number }) {
-  const exp = experiences[currentIndex]
-  const textRotateRef = useRef<TextRotateRef>(null)
-
-  useEffect(() => {
-    textRotateRef.current?.jumpTo(currentIndex)
-  }, [currentIndex])
-
-  return (
-    <div className="flex h-full flex-col justify-center pr-12">
-      <span className="mb-6 font-pixel text-3xl tracking-widest text-(--accent)">
-        // Where I&apos;ve worked
-      </span>
-
-      <div className="overflow-hidden">
-        <TextRotate
-          ref={textRotateRef}
-          texts={experiences.map((e) => e.company)}
-          auto={false}
-          loop={false}
-          splitBy="characters"
-          staggerFrom="first"
-          staggerDuration={0.025}
-          animatePresenceMode="wait"
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -40 }}
-          transition={{ type: "spring", duration: 0.5, bounce: 0 }}
-          mainClassName="font-pixel text-6xl xl:text-7xl text-(--fg) leading-tight flex-wrap"
-          splitLevelClassName="overflow-hidden"
-        />
+        <ul className="experience-card-tags" role="list" aria-label="Technologies and skills">
+          {role.tags.map((tag) => <li key={tag}>{tag}</li>)}
+        </ul>
       </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentIndex}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.3 }}
-          className="mt-4 space-y-1"
-        >
-          <p className="text-base font-medium text-(--fg)">{exp.location}</p>
-        </motion.div>
-      </AnimatePresence>
-
-      <div className="mt-10 w-full">
-        <div className="flex items-center gap-3">
-          {experiences.map((_, i) => (
-            <motion.span
-              key={i}
-              animate={{
-                width: i === currentIndex ? 40 : 10,
-                backgroundColor: i === currentIndex ? "var(--accent)" : "var(--border)",
-              }}
-              transition={{ duration: 0.3 }}
-              className="h-2.5 rounded-full"
-            />
-          ))}
-          <span className="ml-2 font-pixel text-sm text-(--fg-muted)">
-            {String(currentIndex + 1).padStart(2, "0")} / {String(experiences.length).padStart(2, "0")}
-          </span>
-        </div>
-
-        <div
-          aria-hidden
-          className={`pointer-events-none mt-4 h-px w-full bg-linear-to-r ${exp.gradient} opacity-60`}
-        />
-      </div>
-    </div>
-  )
+    </article>
+  );
 }
 
 export function Experience() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-
-  const handleInView = useCallback((index: number, inView: boolean) => {
-    if (inView) setCurrentIndex(index)
-  }, [])
-
   return (
-    <section id="experience" className="mx-auto max-w-6xl px-6 pt-8 pb-24">
-      {/* Mobile heading */}
-      <div className="md:hidden">
-        <SectionHeading eyebrow="// Where I've worked" title="Experience" />
-      </div>
-
-      {/* Desktop: sticky left + scrollable right */}
-      <div className="hidden md:flex gap-0">
-        <div className="w-5/12 lg:w-[42%]">
-          <div className="sticky top-24 h-[calc(100vh-6rem)]">
-            <StickyPanel currentIndex={currentIndex} />
-          </div>
-        </div>
-
-        <div className="w-7/12 lg:w-[58%]">
-          {experiences.map((exp, i) => (
-            <ExperienceItem key={exp.company} exp={exp} index={i} onInView={handleInView} />
-          ))}
-        </div>
-      </div>
-
-      {/* Mobile: stacked cards */}
-      <div className="space-y-6 md:hidden">
-        {experiences.map((exp) => (
-          <MobileCard key={exp.company} exp={exp} />
-        ))}
-      </div>
-    </section>
-  )
+    <WorkPreviewSection
+      id="experience"
+      heading="Where I've worked"
+      items={experiences.map((role) => ({
+        title: role.company,
+        summary: role.role,
+        metadata: role.period,
+        image: role.image,
+        card: <ExperienceDetails role={role} />,
+      }))}
+    />
+  );
 }

@@ -9,6 +9,7 @@ export interface PostMeta {
   title: string;
   date: string;
   description: string;
+  subtitle?: string;
   readTime: number;
 }
 
@@ -52,6 +53,7 @@ export function getAllPosts(): PostMeta[] {
         title: data.title ?? slug,
         date: parseDate(data.date),
         description: data.description ?? "",
+        subtitle: data.subtitle,
         readTime: calcReadTime(content),
       };
     })
@@ -68,6 +70,7 @@ export function getPostBySlug(slug: string): Post | null {
     title: data.title ?? slug,
     date: parseDate(data.date),
     description: data.description ?? "",
+    subtitle: data.subtitle,
     readTime: calcReadTime(content),
     content,
   };

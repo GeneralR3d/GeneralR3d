@@ -1,4 +1,3 @@
-import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export default function BlogLayout({
@@ -8,7 +7,6 @@ export default function BlogLayout({
 }) {
   return (
     <>
-      <Navbar />
       {children}
       <Footer />
     </>

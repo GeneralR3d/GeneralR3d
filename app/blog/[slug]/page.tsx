@@ -24,7 +24,7 @@ const mdxComponents = {
   ),
   a: (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a
-      className="text-[#c9a45c] underline underline-offset-2 hover:text-[#e0bb7a] transition"
+      className="text-(--accent) underline underline-offset-2 hover:text-(--fg-muted) transition"
       target={props.href?.startsWith("http") ? "_blank" : undefined}
       rel={props.href?.startsWith("http") ? "noopener noreferrer" : undefined}
       {...props}
