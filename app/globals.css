@@ -83,6 +83,21 @@ body {
   column-gap: clamp(0.5rem, 3vw, 2rem);
 }
 
+@media (max-width: 27rem) {
+  .site-sidebar nav {
+    column-gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .site-nav-links {
+    column-gap: 0.375rem;
+  }
+
+  .site-nav-links .site-nav-link {
+    font-size: clamp(0.65rem, 3.05vw, 0.8125rem);
+  }
+}
+
 .site-content {
   display: flex;
   flex-direction: column;
@@ -110,6 +125,21 @@ body {
 
 .site-contact-panel {
   display: none;
+}
+
+.home-main + .site-footer {
+  gap: 0.5rem;
+  padding-block: 0.625rem;
+}
+
+.home-main + .site-footer .site-contact {
+  row-gap: 0.5rem;
+}
+
+.home-main + .site-footer .site-contact ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
 }
 
 ::selection {
@@ -322,6 +352,24 @@ body {
   line-height: 1.55;
 }
 
+.publication-card-attribution {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.publication-card-header {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.publication-card-link {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
+}
+
 .experience-card-image {
   max-height: 9.5rem;
 }
@@ -435,7 +483,7 @@ body {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
   .work-article-row,
   .work-preview-row,
   .work-row-link {
@@ -452,11 +500,15 @@ body {
     z-index: 40;
     left: 0;
     top: max(calc(var(--nav-height) + 0.75rem), var(--work-preview-top, 0px));
-    width: clamp(min(14rem, 70vw), calc(100% - var(--work-preview-x, 0px) - 0.75rem), 22rem);
+    width: min(29rem, calc(50vw - 2rem));
     pointer-events: none;
     transform: translateX(var(--work-preview-x, 0px));
     filter: drop-shadow(4px 5px 0 rgb(77 11 8 / 22%));
     animation: work-preview-in 130ms ease-out both;
+  }
+
+  .work-preview-floating[data-pointer-preview] {
+    max-width: max(14rem, calc(100% - var(--work-preview-x, 0px) - 0.75rem));
   }
 
   .work-preview-floating > .work-card {
@@ -464,18 +516,20 @@ body {
     overflow: clip;
   }
 
-  @media (min-width: 48rem) {
-    .work-preview-floating {
-      width: min(29rem, calc(50vw - 2rem));
-    }
+  .work-preview-floating:has(.work-card[data-portrait]) {
+    width: min(36rem, calc(75vw - 1rem));
+  }
 
-    .work-preview-floating:has(.work-card[data-portrait]) {
-      width: min(36rem, calc(75vw - 1rem));
-    }
+  .work-preview-section[data-text-only] .work-preview-floating {
+    width: min(36rem, calc(75vw - 1.5rem));
+  }
+
+  .work-preview-floating .publication-card-header {
+    display: none;
   }
 }
 
-@media not all and (hover: hover) and (pointer: fine) {
+@media not all and (min-width: 48rem) and (hover: hover) and (pointer: fine) {
   .work-preview-row,
   .work-sound {
     display: none;
@@ -488,6 +542,26 @@ body {
   }
 
   .work-list[data-previews] > .work-entry {
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (height < 40rem) {
+  .work-preview-section[data-text-only] :is(.work-preview-row, .work-sound) {
+    display: none;
+  }
+
+  .work-preview-section[data-text-only] .work-preview {
+    display: block;
+  }
+
+  .work-preview-section[data-text-only] .work-list {
+    display: grid;
+    gap: 1rem;
+    border-top: 0;
+  }
+
+  .work-preview-section[data-text-only] .work-entry {
     border-bottom: 0;
   }
 }

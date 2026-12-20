@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { usePreviewSound } from "@/components/WorkPreviewSound";
 
-const floatingPreviewQuery = "(hover: hover) and (pointer: fine)";
-const widePreviewQuery = "(min-width: 48rem)";
+const floatingPreviewQuery = "(min-width: 48rem) and (hover: hover) and (pointer: fine)";
+const textPreviewQuery = `${floatingPreviewQuery} and (min-height: 40rem)`;
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const previewMargin = 12;
 
@@ -15,22 +15,26 @@ type WorkPreviewItem = {
   title: string;
   summary: string;
   metadata: string;
+  previewDescriptionId?: string;
   image?: { src: string; width: number; height: number };
 } & (
   | { articleHref: string; href?: never; card?: never }
   | { articleHref?: never; href?: string; card: ReactNode }
 );
 
-function followCursor(panel: HTMLDivElement, pointerX: number) {
-  const gap = 16;
-  let left = pointerX + gap;
+type PreviewAnchor = { x: number; input: "pointer" | "keyboard" };
 
-  if (window.matchMedia(widePreviewQuery).matches) {
+function positionPreview(panel: HTMLDivElement, { x, input }: PreviewAnchor) {
+  const gap = 16;
+  let left = x + gap;
+  panel.toggleAttribute("data-pointer-preview", input === "pointer");
+
+  if (input === "keyboard") {
     const content = panel.closest("main")?.getBoundingClientRect();
     const start = (content?.left ?? 0) + previewMargin;
     const width = panel.offsetWidth;
     const right = (content?.right ?? document.documentElement.clientWidth) - previewMargin - width;
-    if (left > right) left = pointerX - width - gap;
+    if (left > right) left = x - width - gap;
     left = Math.max(start, Math.min(left, right));
   }
 
@@ -42,17 +46,20 @@ export function WorkPreviewSection({
   heading,
   items,
   emptyMessage,
+  textOnly = false,
 }: {
   id: string;
   heading: string;
   items: WorkPreviewItem[];
   emptyMessage?: string;
+  textOnly?: boolean;
 }) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const pointerX = useRef(0);
+  const previewAnchor = useRef<PreviewAnchor>({ x: 0, input: "pointer" });
   const { soundEnabled, toggleSound, playClick } = usePreviewSound();
   const hasPreviews = items.some((item) => !item.articleHref);
+  const previewQuery = textOnly ? textPreviewQuery : floatingPreviewQuery;
 
   useEffect(() => {
     if (previewIndex === null) return;
@@ -70,7 +77,7 @@ export function WorkPreviewSection({
     const trigger = panel?.previousElementSibling;
     if (!panel || !trigger) return;
 
-    const hoverInput = window.matchMedia(floatingPreviewQuery);
+    const hoverInput = window.matchMedia(previewQuery);
 
     function placePanel(panel: HTMLDivElement, trigger: Element) {
       const { top, bottom } = trigger.getBoundingClientRect();
@@ -81,7 +88,7 @@ export function WorkPreviewSection({
         return;
       }
 
-      followCursor(panel, pointerX.current);
+      positionPreview(panel, previewAnchor.current);
       panel.style.setProperty("--work-preview-top", `${Math.min(top + 4, clientHeight - panel.offsetHeight - previewMargin)}px`);
     }
 
@@ -99,10 +106,10 @@ export function WorkPreviewSection({
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition);
     };
-  }, [previewIndex]);
+  }, [previewIndex, previewQuery]);
 
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="work-preview-section">
+    <section id={id} aria-labelledby={`${id}-heading`} className="work-preview-section" data-text-only={textOnly || undefined}>
       <h1 id={`${id}-heading`} className="sr-only">{heading}</h1>
       {items.length > 0 && (
         <button
@@ -123,18 +130,18 @@ export function WorkPreviewSection({
           const titleId = `${id}-title-${index}`;
           const hoverHandlers: HTMLAttributes<HTMLElement> = {
             onPointerEnter(event) {
-              if (event.pointerType !== "mouse" || !window.matchMedia(floatingPreviewQuery).matches) return;
+              if (event.pointerType !== "mouse" || !window.matchMedia(previewQuery).matches) return;
               if (active) return;
               if (!item.articleHref) {
-                pointerX.current = event.clientX;
+                previewAnchor.current = { x: event.clientX, input: "pointer" };
                 setPreviewIndex(index);
               }
               playClick();
             },
             onPointerMove(event) {
               if (!active || event.pointerType !== "mouse" || !panelRef.current) return;
-              pointerX.current = event.clientX;
-              followCursor(panelRef.current, pointerX.current);
+              previewAnchor.current = { x: event.clientX, input: "pointer" };
+              positionPreview(panelRef.current, previewAnchor.current);
             },
             onPointerLeave(event) {
               if (event.pointerType !== "mouse") return;
@@ -153,7 +160,7 @@ export function WorkPreviewSection({
                   height={item.image.height}
                   className="work-thumbnail"
                 />
-              ) : !item.articleHref && (
+              ) : !item.articleHref && !textOnly && (
                 <span className="work-thumbnail work-thumbnail-placeholder" aria-hidden="true">
                   <BriefcaseBusiness size={20} />
                 </span>
@@ -161,7 +168,21 @@ export function WorkPreviewSection({
               <span className="work-row-text">
                 <span id={titleId} className="work-row-title">
                   {item.href ? (
-                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="work-row-link">
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="work-row-link"
+                      aria-describedby={item.previewDescriptionId}
+                      onFocus={item.previewDescriptionId ? (event) => {
+                        if (!event.currentTarget.matches(":focus-visible") || !window.matchMedia(previewQuery).matches) return;
+                        previewAnchor.current = { x: event.currentTarget.getBoundingClientRect().right, input: "keyboard" };
+                        setPreviewIndex(index);
+                      } : undefined}
+                      onBlur={item.previewDescriptionId ? () => {
+                        setPreviewIndex((current) => current === index ? null : current);
+                      } : undefined}
+                    >
                       {item.title}<ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   ) : item.title}
@@ -184,7 +205,11 @@ export function WorkPreviewSection({
                   {rowContent}
                 </Link>
               ) : (
-                <div className="work-row work-preview-row" data-previewing={active || undefined} {...hoverHandlers}>
+                <div
+                  className={textOnly ? "work-row work-preview-row work-article-row" : "work-row work-preview-row"}
+                  data-previewing={active || undefined}
+                  {...hoverHandlers}
+                >
                   {rowContent}
                 </div>
               )}

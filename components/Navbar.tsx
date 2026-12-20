@@ -9,6 +9,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const navItems = [
   { label: "Experience", href: "/experience" },
   { label: "Projects", href: "/projects" },
+  { label: "Publications", href: "/publications" },
   { label: "Writing", href: "/blog" },
 ];
 

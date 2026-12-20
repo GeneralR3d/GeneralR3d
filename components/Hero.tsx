@@ -4,7 +4,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="flex min-h-[calc(100svh-var(--nav-height))] flex-col justify-center px-(--page-gutter) py-12"
+      className="flex flex-col justify-center px-(--page-gutter) py-4 sm:py-8 lg:py-12"
     >
       <Image
         src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/profile.webp`}
@@ -12,7 +12,7 @@ export function Hero() {
         width={384}
         height={384}
         priority
-        className="mb-4 h-auto w-32 border border-(--border) sm:mb-6 sm:w-40"
+        className="mb-4 h-auto w-[clamp(5rem,15svh,8rem)] border border-(--border) sm:mb-6 sm:w-[clamp(7rem,22svh,10rem)]"
       />
       <h1 className="text-2xl leading-tight tracking-tight sm:text-4xl">
         Hello! I&apos;m Ding Ren
