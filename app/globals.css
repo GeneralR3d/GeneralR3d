@@ -37,13 +37,37 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.site-cursor {
+  visibility: hidden;
+  position: fixed;
+  top: -12px;
+  left: -12px;
+  z-index: 100;
+  pointer-events: none;
+  transform-origin: center;
+  rotate: 0deg;
+  transition: rotate 160ms ease-out;
+}
+
 @media (hover: hover) and (pointer: fine) {
   body {
-    cursor: crosshair;
+    cursor: var(--site-cursor, crosshair);
   }
 
   a[href]:hover {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(45 12 12)'%3E%3Cpath d='M12 4v16M4 12h16' stroke='white' stroke-width='3'/%3E%3Cpath d='M12 4v16M4 12h16' stroke='black'/%3E%3C/g%3E%3C/svg%3E") 12 12, pointer;
+    cursor: var(--site-cursor, pointer);
+  }
+
+  body:has(> .site-cursor[data-visible]):not(:has(:is(button, input, select, textarea, [contenteditable]):hover)) {
+    --site-cursor: none;
+
+    > .site-cursor {
+      visibility: visible;
+    }
+  }
+
+  body:has(a[href]:hover) > .site-cursor[data-visible] {
+    rotate: 45deg;
   }
 }
 
@@ -495,7 +519,7 @@ body {
 
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
   .work-preview-row {
-    cursor: crosshair;
+    cursor: var(--site-cursor, crosshair);
   }
 
   .work-preview:not(.work-preview-floating),
@@ -579,6 +603,7 @@ body {
     scroll-behavior: auto;
   }
 
+  .site-cursor,
   .work-thumbnail {
     transition: none;
   }

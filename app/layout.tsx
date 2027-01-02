@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { ContactInfo } from "@/components/ContactInfo";
 import { Navbar } from "@/components/Navbar";
+import { SiteCursor } from "@/components/SiteCursor";
 import { WorkPreviewSound } from "@/components/WorkPreviewSound";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({
         `}</Script>
       </head>
       <body>
+        <SiteCursor />
         <div className="site-layout">
           <Navbar />
           <div className="site-content">
